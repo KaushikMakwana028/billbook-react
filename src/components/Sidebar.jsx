@@ -7,17 +7,24 @@ import { resolveProfileImageUrl } from '../utils/imageUrl';
 import toast from 'react-hot-toast';
 
 const Sidebar = ({ isOpen, onClose }) => {
-  const { user } = useSelector((state) => state.auth);
+  const { user, isPlanExpired } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const [imgError, setImgError] = React.useState(false);
+  const handleRestrictedClick = (e, label) => {
+    if (!isPlanExpired) {
+      onClose?.();
+      return;
+    }
+    e.preventDefault();
+    toast.error(`Plan expired! Buy a plan to unlock ${label}.`);
+    onClose?.();
+    navigate('/plans');
+  };
 
-  React.useEffect(() => {
-    setImgError(false);
-  }, [user?.profile_image, user?.image]);
-
-  const avatarUrl = !imgError ? resolveProfileImageUrl(user?.profile_image || user?.image) : null;
+  const [failedAvatarUrl, setFailedAvatarUrl] = React.useState(null);
+  const resolvedAvatarUrl = resolveProfileImageUrl(user?.profile_image || user?.image);
+  const avatarUrl = resolvedAvatarUrl && resolvedAvatarUrl !== failedAvatarUrl ? resolvedAvatarUrl : null;
 
   const handleLogout = async (e) => {
     e.stopPropagation();
@@ -57,7 +64,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           <div className="min-w-0 flex-1 overflow-hidden">
             <b className="truncate block">BillBook</b>
             <small
-              className="truncate block text-[#8b97b5] text-[10.5px]"
+              className="truncate block text-[#8b97b5] text-[11px] mt-0.5"
               title={user?.business_name || user?.shop_name || 'Smart Billing'}
             >
               {user?.business_name || user?.shop_name || 'Smart Billing'}
@@ -103,62 +110,85 @@ const Sidebar = ({ isOpen, onClose }) => {
             <NavLink
               to="/sales"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'Sales & Invoices')}
             >
               <i className="bi bi-receipt"></i>
-              <span>Sales & Invoices</span>
-              <span className="bd am">POS</span>
+              <span>Sales &amp; Invoices</span>
+              {isPlanExpired ? (
+                <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>
+              ) : (
+                <span className="bd am">POS</span>
+              )}
             </NavLink>
           </nav>
 
-          <div className="lbl mt-2">INVENTORY</div>
+          <div className="lbl mt-1.5">INVENTORY</div>
           <nav className="menu">
             <NavLink
               to="/products"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'Products')}
             >
               <i className="bi bi-box-seam"></i>
               <span>Products</span>
+              {isPlanExpired && <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>}
             </NavLink>
 
             <NavLink
               to="/categories"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'Categories')}
             >
               <i className="bi bi-tags"></i>
               <span>Categories</span>
+              {isPlanExpired && <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>}
             </NavLink>
 
             <NavLink
               to="/parties"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'Customers / Parties')}
             >
               <i className="bi bi-people"></i>
               <span>Customers / Parties</span>
+              {isPlanExpired && <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>}
             </NavLink>
           </nav>
 
-          <div className="lbl mt-2">PREFERENCES</div>
+          <div className="lbl mt-1.5">PREFERENCES</div>
           <nav className="menu">
             <NavLink
               to="/invoice-templates"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'Invoice Templates')}
             >
               <i className="bi bi-palette"></i>
               <span>Invoice Templates</span>
+              {isPlanExpired && <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>}
             </NavLink>
 
             <NavLink
               to="/whatsapp"
               className={({ isActive }) => (isActive ? 'on' : '')}
-              onClick={onClose}
+              onClick={(e) => handleRestrictedClick(e, 'WhatsApp Connect')}
             >
               <i className="bi bi-whatsapp text-[#25D366]"></i>
               <span>WhatsApp Connect</span>
+              {isPlanExpired && <i className="bi bi-lock-fill ml-auto text-[11px] text-amber-400"></i>}
+            </NavLink>
+
+            <NavLink
+              to="/plans"
+              className={({ isActive }) => (isActive ? 'on' : '')}
+              onClick={onClose}
+            >
+              <i className="bi bi-gem text-amber-400"></i>
+              <span>Subscription Plans</span>
+              {isPlanExpired && (
+                <span className="ml-auto px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-500 text-white">
+                  Expired
+                </span>
+              )}
             </NavLink>
           </nav>
         </div>
@@ -177,7 +207,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   <img
                     src={avatarUrl}
                     alt={user?.name || 'User'}
-                    onError={() => setImgError(true)}
+                    onError={() => setFailedAvatarUrl(resolvedAvatarUrl)}
                   />
                 ) : (
                   getInitials(user?.name)
@@ -185,13 +215,13 @@ const Sidebar = ({ isOpen, onClose }) => {
               </div>
               <div className="min-w-0 flex-1 overflow-hidden">
                 <b
-                  className="truncate text-white block leading-tight text-[12.5px]"
+                  className="truncate text-white block leading-tight text-[13.5px]"
                   title={user?.name || 'Administrator'}
                 >
                   {user?.name || 'Administrator'}
                 </b>
                 <small
-                  className="truncate block text-[#8b97b5] text-[10.5px]"
+                  className="truncate block text-[#8b97b5] text-[11px] mt-0.5"
                   title={user?.business_name || 'Admin Account'}
                 >
                   {user?.business_name || 'Admin Account'}

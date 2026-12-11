@@ -8,6 +8,7 @@ export default function WhatsAppConnect() {
 
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [gatewayStatus, setGatewayStatus] = useState('disconnected');
   const [qrCode, setQrCode] = useState('');
   const [qrLoading, setQrLoading] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
@@ -28,8 +29,10 @@ export default function WhatsAppConnect() {
 
     try {
       const res = await whatsappService.getStatus();
-      const isConn = Boolean(res?.data?.connected);
+      const isConn = res?.data?.connected === true;
+      const gwStatus = res?.data?.gateway_status || res?.data?.details?.connected || (isConn ? 'connected' : 'disconnected');
       setConnected(isConn);
+      setGatewayStatus(String(gwStatus));
       setLastCheck(new Date());
 
       if (isConn) {
@@ -39,10 +42,14 @@ export default function WhatsAppConnect() {
         // Fetch new QR if not connected
         setQrLoading(true);
         const qrRes = await whatsappService.getQr();
-        if (qrRes?.data?.qr) {
-          setQrCode(qrRes.data.qr);
+        const qrVal = qrRes?.data?.qr;
+        if (qrVal && typeof qrVal === 'string' && qrVal.length > 0) {
+          setQrCode(qrVal);
         }
-        if (qrRes?.data?.connected) {
+        if (qrRes?.data?.gateway_status) {
+          setGatewayStatus(String(qrRes.data.gateway_status));
+        }
+        if (qrRes?.data?.connected === true) {
           setConnected(true);
           setQrCode('');
         }
@@ -61,7 +68,7 @@ export default function WhatsAppConnect() {
 
     intervalRef.current = setInterval(() => {
       checkStatus();
-    }, 4000);
+    }, 5000);
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
@@ -95,6 +102,7 @@ export default function WhatsAppConnect() {
       await whatsappService.logout();
       setConnected(false);
       setQrCode('');
+      setGatewayStatus('disconnected');
       showToast('WhatsApp disconnected successfully.', 'info');
 
       // Wait a moment then restart polling for fresh QR
@@ -102,14 +110,14 @@ export default function WhatsAppConnect() {
         isLoggingOutRef.current = false;
         setDisconnecting(false);
         checkStatus();
-        intervalRef.current = setInterval(checkStatus, 4000);
+        intervalRef.current = setInterval(checkStatus, 5000);
       }, 3500);
     } catch (err) {
       console.error('WhatsApp logout error:', err);
       showToast('Failed to disconnect WhatsApp. Please try again.', 'error');
       isLoggingOutRef.current = false;
       setDisconnecting(false);
-      intervalRef.current = setInterval(checkStatus, 4000);
+      intervalRef.current = setInterval(checkStatus, 5000);
     }
   };
 
@@ -350,17 +358,20 @@ export default function WhatsAppConnect() {
 
                 {/* QR Code Container */}
                 <div className="relative p-4 rounded-2xl bg-white border border-gray-200 shadow-md inline-block">
-                  {qrLoading && !qrCode ? (
-                    <div className="w-56 h-56 flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-xl">
-                      <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-[11px] text-gray-500">Generating QR...</span>
-                    </div>
-                  ) : qrCode ? (
+                  {qrCode ? (
                     <img
                       src={qrCode}
                       alt="WhatsApp QR Code"
                       className="w-56 h-56 object-contain rounded-xl select-none"
                     />
+                  ) : gatewayStatus === 'initializing' || qrLoading ? (
+                    <div className="w-56 h-56 flex flex-col items-center justify-center gap-3 bg-gray-50 rounded-xl p-4 text-center">
+                      <div className="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                      <div>
+                        <div className="text-xs font-semibold text-gray-700">Starting WhatsApp Engine...</div>
+                        <div className="text-[10.5px] text-gray-500 mt-1">Generating secure QR code, please wait a moment.</div>
+                      </div>
+                    </div>
                   ) : (
                     <div className="w-56 h-56 flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-xl text-gray-400">
                       <i className="bi bi-qr-code text-3xl"></i>
@@ -370,9 +381,22 @@ export default function WhatsAppConnect() {
 
                   <div className="mt-2 text-[10.5px] text-gray-400 flex items-center justify-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span>Auto-refreshing every 4s</span>
+                    <span>Auto-refreshing every 5s</span>
                   </div>
                 </div>
+
+                {/* Gateway Initializing / Restart Guidance Notice */}
+                {gatewayStatus === 'initializing' && !qrCode && (
+                  <div className="text-[11.5px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-left max-w-md mx-auto space-y-1 shadow-sm">
+                    <div className="font-semibold flex items-center gap-1.5">
+                      <i className="bi bi-info-circle-fill"></i>
+                      <span>WhatsApp Engine is Initializing</span>
+                    </div>
+                    <div className="text-[11px] opacity-90 leading-relaxed">
+                      The WhatsApp Web gateway on the server is initializing your session. If this persists, restart the Node.js service for <b>wa.visiontechnolabs.com</b> in your CloudPanel to clear stuck sessions.
+                    </div>
+                  </div>
+                )}
 
                 {/* Step by Step Instructions */}
                 <div className="w-full max-w-md text-left bg-[var(--bg)] p-4 rounded-2xl border border-[var(--border)] space-y-2.5">

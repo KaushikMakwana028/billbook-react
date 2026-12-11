@@ -7,7 +7,7 @@ import { resolveProfileImageUrl } from '../utils/imageUrl';
 import toast from 'react-hot-toast';
 
 const Header = ({ onToggleSidebar }) => {
-  const { user } = useSelector((state) => state.auth);
+  const { user, isPlanExpired } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,6 +56,7 @@ const Header = ({ onToggleSidebar }) => {
     if (path.startsWith('/parties')) return 'Customers & Parties';
     if (path.startsWith('/invoice-templates')) return 'Invoice Templates';
     if (path.startsWith('/whatsapp')) return 'WhatsApp Connect';
+    if (path.startsWith('/plans')) return 'Subscription Plans';
     if (path.startsWith('/profile')) return 'Business Profile';
     return 'Dashboard';
   };
@@ -158,20 +159,32 @@ const Header = ({ onToggleSidebar }) => {
                 </span>
               </div>
 
-              <Link
-                to="/profile"
-                className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-[var(--ink)] hover:bg-[var(--soft)] transition-colors"
-              >
-                <i className="bi bi-person-circle text-sm text-[var(--blue)]"></i>
-                <span>Profile & Settings</span>
-              </Link>
+              {!isPlanExpired && (
+                <>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-[var(--ink)] hover:bg-[var(--soft)] transition-colors"
+                  >
+                    <i className="bi bi-person-circle text-sm text-[var(--blue)]"></i>
+                    <span>Profile & Settings</span>
+                  </Link>
+
+                  <Link
+                    to="/sales"
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-[var(--ink)] hover:bg-[var(--soft)] transition-colors"
+                  >
+                    <i className="bi bi-receipt text-sm text-[var(--green)]"></i>
+                    <span>Sales & Invoices</span>
+                  </Link>
+                </>
+              )}
 
               <Link
-                to="/sales"
+                to="/plans"
                 className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-xl text-[var(--ink)] hover:bg-[var(--soft)] transition-colors"
               >
-                <i className="bi bi-receipt text-sm text-[var(--green)]"></i>
-                <span>Sales & Invoices</span>
+                <i className="bi bi-gem text-sm text-[var(--amber)]"></i>
+                <span>{isPlanExpired ? 'Renew Subscription' : 'Subscription Plans'}</span>
               </Link>
 
               <div className="my-1 border-t border-[var(--line)]"></div>
@@ -187,11 +200,21 @@ const Header = ({ onToggleSidebar }) => {
           )}
         </div>
 
-        {/* New Deal / Sale Button (Desktop Only) */}
-        <Link to="/sales" className="btn-d hidden lg:inline-flex shrink-0 !h-10 text-xs">
-          <i className="bi bi-plus-lg"></i>
-          <span>New Sale</span>
-        </Link>
+        {/* New Deal / Sale or Renew Plan Button (Desktop Only) */}
+        {isPlanExpired ? (
+          <Link
+            to="/plans"
+            className="hidden lg:inline-flex items-center gap-1.5 px-4 !h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0"
+          >
+            <i className="bi bi-gem"></i>
+            <span>Renew Plan</span>
+          </Link>
+        ) : (
+          <Link to="/sales" className="btn-d hidden lg:inline-flex shrink-0 !h-10 text-xs">
+            <i className="bi bi-plus-lg"></i>
+            <span>New Sale</span>
+          </Link>
+        )}
       </div>
     </header>
   );

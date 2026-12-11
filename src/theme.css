@@ -71,11 +71,11 @@ button {
 
 /* ── Sidebar ── */
 .side {
-  width: 250px;
+  width: 252px;
   flex: none;
   margin: 0;
   background: linear-gradient(180deg, #112046, #0c1731);
-  padding: 14px 12px;
+  padding: 14px 13px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -131,43 +131,43 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 4px 10px;
+  padding: 2px 4px 10px;
   min-width: 0;
   overflow: hidden;
 }
 
 .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: linear-gradient(135deg, #f6b24d, #ee9a2a);
   color: #0e1a38;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 19px;
+  font-size: 20px;
   box-shadow: 0 6px 14px -4px rgba(242, 164, 58, 0.55);
 }
 
 .brand b {
   display: block;
   color: #fff;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .brand small {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #8b97b5;
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 135px;
+  max-width: 140px;
 }
 
 .sq {
@@ -212,10 +212,10 @@ button {
 }
 
 .lbl {
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
-  color: #6f7ca0;
-  padding: 5px 8px 3px;
+  color: #7c89ad;
+  padding: 6px 10px 4px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -223,12 +223,13 @@ button {
 .menu a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  color: #c9d1e6;
+  gap: 11px;
+  padding: 7.5px 11px;
+  border-radius: 11px;
+  color: #d3dbf0;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 500;
   margin-bottom: 2px;
   transition: background 0.2s, transform 0.2s, color 0.2s;
   cursor: pointer;
@@ -252,8 +253,8 @@ button {
 }
 
 .menu a>i:first-child {
-  font-size: 15px;
-  width: 17px;
+  font-size: 15.5px;
+  width: 18px;
   text-align: center;
 }
 
@@ -322,10 +323,10 @@ button {
 .me {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   border: 1px solid #26345a;
   border-radius: 12px;
-  padding: 6px 8px;
+  padding: 6px 9px;
   background: #101e42;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
@@ -1570,7 +1571,7 @@ button {
     top: 14px;
     left: 14px;
     bottom: 14px;
-    width: 250px;
+    width: 252px;
     height: calc(100vh - 28px);
     margin: 0;
     border-radius: 24px;
@@ -1580,8 +1581,8 @@ button {
   }
 
   .main {
-    margin-left: 268px;
-    width: calc(100% - 268px);
+    margin-left: 270px;
+    width: calc(100% - 270px);
     padding: 14px 24px 40px 20px;
     min-width: 0;
   }
@@ -1818,41 +1819,33 @@ button {
   display: none;
 }
 
-/* ── Short Viewport / DevTools Inspect Height Optimization ── */
-@media (max-height: 760px) {
+/* ── Very Short Viewport Height Optimization ── */
+@media (max-height: 600px) {
   .side {
-    padding: 10px 10px !important;
+    padding: 12px 12px;
   }
   .brand {
-    padding: 0 2px 6px !important;
-  }
-  .logo {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 16px !important;
-  }
-  .brand b {
-    font-size: 15px !important;
+    padding: 0 4px 10px;
   }
   .lbl {
-    padding: 3px 6px 1px !important;
-    font-size: 8.5px !important;
+    padding: 6px 10px 3px;
+    font-size: 9.5px;
   }
   .menu a {
-    padding: 5px 8px !important;
-    font-size: 12px !important;
-    margin-bottom: 1px !important;
+    padding: 7px 10px;
+    font-size: 13px;
+    margin-bottom: 2px;
   }
   .menu a > i:first-child {
-    font-size: 13.5px !important;
-    width: 15px !important;
+    font-size: 15px;
+    width: 18px;
   }
   .sb {
-    padding-top: 6px !important;
-    margin-top: 4px !important;
+    padding-top: 8px;
+    margin-top: 6px;
   }
   .me {
-    padding: 4px 6px !important;
+    padding: 6px 8px;
   }
 }
 

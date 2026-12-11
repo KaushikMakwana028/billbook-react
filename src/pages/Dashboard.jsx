@@ -6,7 +6,7 @@ import { SkeletonKPI, SkeletonChart, SkeletonList } from '../components/Skeleton
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
-  const { user } = useSelector((state) => state.auth);
+  const { user, subscription, isPlanExpired } = useSelector((state) => state.auth);
 
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('day'); // 'day', 'week', 'month', 'year', 'custom'
@@ -250,12 +250,64 @@ const Dashboard = () => {
             </button>
           </div>
 
-          <Link to="/sales" className="btn-b text-xs font-semibold !h-9 px-3.5 flex items-center justify-center gap-1.5 shrink-0">
-            <i className="bi bi-plus-lg"></i>
-            <span>Create Sale</span>
-          </Link>
+          {isPlanExpired ? (
+            <Link
+              to="/plans"
+              className="px-4 !h-9 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
+            >
+              <i className="bi bi-gem"></i>
+              <span>Buy Plan</span>
+            </Link>
+          ) : (
+            <Link to="/sales" className="btn-b text-xs font-semibold !h-9 px-3.5 flex items-center justify-center gap-1.5 shrink-0">
+              <i className="bi bi-plus-lg"></i>
+              <span>Create Sale</span>
+            </Link>
+          )}
         </div>
       </div>
+
+      {/* ── Subscription Expired / Low Days Banner ── */}
+      {isPlanExpired ? (
+        <div className="rounded-2xl border border-rose-300 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <i className="bi bi-lock-fill text-base"></i>
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-rose-800 dark:text-rose-200">
+                Your Plan Has Expired
+              </h2>
+              <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">
+                {subscription?.plan_name ? `${subscription.plan_name} ended` : 'Your trial ended'}. Buy a subscription plan to unlock Sales, Products, Categories, Parties &amp; WhatsApp.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/plans"
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 text-center"
+          >
+            View Plans &amp; Upgrade
+          </Link>
+        </div>
+      ) : subscription && (subscription.is_trial || Number(subscription.days_remaining) <= 5) ? (
+        <div className="card2 !p-3.5 border border-[var(--blue)]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--blue)]/10 text-[var(--blue)] flex items-center justify-center shrink-0">
+              <i className="bi bi-gem"></i>
+            </div>
+            <div className="text-xs">
+              <b className="text-[var(--ink)]">{subscription.plan_name || 'Free Trial'}</b>
+              <span className="text-[var(--mut)] ml-1.5">
+                · {subscription.days_remaining ?? 0} days remaining (ends {subscription.end_date})
+              </span>
+            </div>
+          </div>
+          <Link to="/plans" className="text-xs font-bold text-[var(--blue)] hover:underline shrink-0">
+            Upgrade / View Plans →
+          </Link>
+        </div>
+      ) : null}
 
       {/* ── Custom Date Range Filter Box (From - To) ── */}
       {(showCustomDate || filter === 'custom') && (

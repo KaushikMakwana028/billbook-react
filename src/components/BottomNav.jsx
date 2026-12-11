@@ -1,7 +1,18 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
 
 const BottomNav = ({ onToggleSidebar }) => {
+  const { isPlanExpired } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
+
+  const guardRestricted = (e, label) => {
+    if (!isPlanExpired) return;
+    e.preventDefault();
+    toast.error(`Plan expired! Buy a plan to unlock ${label}.`);
+    navigate('/plans');
+  };
+
   return (
     <nav className="bnav" aria-label="Mobile Bottom Navigation">
       {/* 1. Overview */}
@@ -17,29 +28,41 @@ const BottomNav = ({ onToggleSidebar }) => {
       {/* 2. Sales */}
       <NavLink
         to="/sales"
+        onClick={(e) => guardRestricted(e, 'Sales')}
         className={({ isActive }) => `bnav-item ${isActive ? 'on' : ''}`}
       >
-        <i className="bi bi-receipt"></i>
+        <i className={`bi ${isPlanExpired ? 'bi-lock-fill text-amber-400' : 'bi-receipt'}`}></i>
         <span>Sales</span>
       </NavLink>
 
       {/* 3. Products */}
       <NavLink
         to="/products"
+        onClick={(e) => guardRestricted(e, 'Products')}
         className={({ isActive }) => `bnav-item ${isActive ? 'on' : ''}`}
       >
-        <i className="bi bi-box-seam"></i>
+        <i className={`bi ${isPlanExpired ? 'bi-lock-fill text-amber-400' : 'bi-box-seam'}`}></i>
         <span>Products</span>
       </NavLink>
 
-      {/* 4. Parties */}
-      <NavLink
-        to="/parties"
-        className={({ isActive }) => `bnav-item ${isActive ? 'on' : ''}`}
-      >
-        <i className="bi bi-people"></i>
-        <span>Parties</span>
-      </NavLink>
+      {/* 4. Parties / Plans */}
+      {isPlanExpired ? (
+        <NavLink
+          to="/plans"
+          className={({ isActive }) => `bnav-item ${isActive ? 'on' : ''}`}
+        >
+          <i className="bi bi-gem text-amber-400"></i>
+          <span>Plans</span>
+        </NavLink>
+      ) : (
+        <NavLink
+          to="/parties"
+          className={({ isActive }) => `bnav-item ${isActive ? 'on' : ''}`}
+        >
+          <i className="bi bi-people"></i>
+          <span>Parties</span>
+        </NavLink>
+      )}
 
       {/* 5. More (Opens Sidebar Drawer) */}
       <button
@@ -48,10 +71,7 @@ const BottomNav = ({ onToggleSidebar }) => {
         onClick={onToggleSidebar}
         aria-label="Open More Menu"
       >
-        <div className="relative">
-          <i className="bi bi-grid-fill"></i>
-          <span className="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-1 border border-[#0e1a38]"></span>
-        </div>
+        <i className="bi bi-grid-fill"></i>
         <span>More</span>
       </button>
     </nav>

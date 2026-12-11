@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateUser } from '../redux/authSlice';
@@ -18,12 +18,25 @@ import Sales from '../pages/Sales';
 import Parties from '../pages/Parties';
 import InvoiceTemplates from '../pages/InvoiceTemplates';
 import WhatsAppConnect from '../pages/WhatsAppConnect';
+import Plans from '../pages/Plans';
 
 // Protected Route Guard
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useSelector((state) => state.auth);
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
+// Active Subscription Route Guard (blocks operational modules when plan expired)
+const ActivePlanRoute = ({ children }) => {
+  const { isAuthenticated, isPlanExpired } = useSelector((state) => state.auth);
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  if (isPlanExpired) {
+    return <Navigate to="/plans" replace />;
   }
   return children;
 };
@@ -108,72 +121,82 @@ const AppRoutes = () => {
       <Route
         path="/sales"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <Sales />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       <Route
         path="/products"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <Products />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       <Route
         path="/categories"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <Categories />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       {/* Customers & Parties */}
       <Route
         path="/parties"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <Parties />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       {/* Invoice Templates & Branding */}
       <Route
         path="/invoice-templates"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <InvoiceTemplates />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       {/* WhatsApp Connect */}
       <Route
         path="/whatsapp"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <WhatsAppConnect />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
       <Route
         path="/whatsapp-connect"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <WhatsAppConnect />
+            </MainLayout>
+          </ActivePlanRoute>
+        }
+      />
+      <Route
+        path="/plans"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Plans />
             </MainLayout>
           </ProtectedRoute>
         }
@@ -181,11 +204,11 @@ const AppRoutes = () => {
       <Route
         path="/profile"
         element={
-          <ProtectedRoute>
+          <ActivePlanRoute>
             <MainLayout>
               <Profile />
             </MainLayout>
-          </ProtectedRoute>
+          </ActivePlanRoute>
         }
       />
 
